@@ -1,0 +1,78 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Guest {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  document   String   // CPF, RG, Passaporte, etc.
+  phone      String?
+  bookings   Booking[]
+  createdAt  DateTime @default(now())
+}
+
+model Hotel {
+  id         Int      @id @default(autoincrement())
+  name       String
+  address    String
+  rooms      Room[]
+  bookings   Booking[]
+  users      User[]
+  createdAt  DateTime @default(now())
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  password   String
+  role       String   // Ex: admin, recepcionista
+  hotel      Hotel    @relation(fields: [hotelId], references: [id])
+  hotelId    Int
+  createdAt  DateTime @default(now())
+}
+
+model Room {
+  id         Int      @id @default(autoincrement())
+  number     String
+  type       String
+  hotel      Hotel    @relation(fields: [hotelId], references: [id])
+  hotelId    Int
+  bookings   Booking[]
+  createdAt  DateTime @default(now())
+}
+
+model Booking {
+  id         Int      @id @default(autoincrement())
+  guest      Guest    @relation(fields: [guestId], references: [id])
+  guestId    Int
+  room       Room     @relation(fields: [roomId], references: [id])
+  roomId     Int
+  hotel      Hotel    @relation(fields: [hotelId], references: [id])
+  hotelId    Int
+  checkIn    CheckIn?
+  startDate  DateTime
+  endDate    DateTime
+  createdAt  DateTime @default(now())
+}
+
+model CheckIn {
+  id         Int      @id @default(autoincrement())
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  bookingId  Int      @unique
+  checkedAt  DateTime @default(now())
+  method     String   // Ex: online, presencial
+}
